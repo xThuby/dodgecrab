@@ -1,0 +1,15 @@
+{
+  "name": "dodgecrab",
+  "private": true,
+  "scripts": {
+    "setup": "makecode install",
+    "assets": "node tools/assets.mjs",
+    "assets:watch": "node tools/assets.mjs --watch",
+    "build": "makecode build -j",
+    "serve": "makecode serve"
+  },
+  "devDependencies": {
+    "makecode": "1.3.6",
+    "pngjs": "^7.0.0"
+  }
+}

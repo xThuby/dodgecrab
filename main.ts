@@ -13,9 +13,15 @@ const startOptions: cabinet.StartOptions = {
 
 cabinet.start(startOptions);
 
+let gameOverCounter = -1;
+
 const WobblyEnemy = SpriteKind.create()
 const WallEnemy = SpriteKind.create()
 const NetEnemy = SpriteKind.create()
+
+const MAX_DASH_TIME = 15;
+const DASH_SPEED = 120;
+const NORMAL_SPEED = 50;
 
 scene.setBackgroundImage(assets.image`Scene`)
 info.setScore(0)
@@ -23,38 +29,111 @@ info.setScore(0)
 info.setLife(3)
 
 let invulnFrames = 0
+let dashCounter = -1;
+let dashDirX = 0;
+let dashDirY = 0;
 
 let playerSprite = sprites.create(assets.image`Player`, SpriteKind.Player)
 
-controller.moveSprite(playerSprite, 50, 50)
+playerSprite.fx = 500;
+playerSprite.fy = 500;
+controller.moveSprite(playerSprite, NORMAL_SPEED, NORMAL_SPEED)
 playerSprite.setStayInScreen(true)
+
+game.onUpdate(function () {
+    if (gameOverCounter > 0) {
+        gameOverCounter -= 1;
+        if (gameOverCounter <= 0)
+            cabinet.gameOver(info.score())
+        return;
+    }
+
+    updateWobblyEnemies()
+    updateNetEnemies()
+    if (invulnFrames > 0) {
+        invulnFrames -= 1
+        playerSprite.setFlag(SpriteFlag.Invisible, invulnFrames % 2 == 0)
+    } else {
+        playerSprite.setFlag(SpriteFlag.Invisible, false)
+    }
+
+
+    let inputX = (controller.right.isPressed() ? 1 : 0) - (controller.left.isPressed() ? 1 : 0);
+    let inputY = (controller.down.isPressed() ? 1 : 0) - (controller.up.isPressed() ? 1 : 0);
+    if (controller.A.isPressed() && (inputX != 0 || inputY != 0) && dashCounter <= 0) {
+        dashCounter = MAX_DASH_TIME;
+        dashDirX = inputX;
+        dashDirY = inputY;
+        playerSprite.startEffect(effects.trail, MAX_DASH_TIME * 20)
+
+        invulnFrames = MAX_DASH_TIME / 2;
+
+        if (dashDirX != 0 && dashDirY != 0) {
+            dashDirX *= 0.7071067812
+            dashDirY *= 0.7071067812
+        }
+    }
+
+    if (dashCounter > 0) {
+        controller.moveSprite(playerSprite, 0, 0);
+        playerSprite.vx = dashDirX * DASH_SPEED;
+        playerSprite.vy = dashDirY * DASH_SPEED;
+
+        dashCounter -= 1;
+        if (dashCounter <= 0) {
+            dashCounter = -1;
+            controller.moveSprite(playerSprite, NORMAL_SPEED, NORMAL_SPEED);
+        }
+    }
+})
+
 
 game.onUpdateInterval(1000, function () {
     spawnWobblyEnemy(50)
 })
 
 game.onUpdateInterval(5000, function () {
-    if (info.score() > 0) {
+    if (info.score() > 1200) {
         spawnNetEnemy(50)
     }
 })
 
 game.onUpdateInterval(10000, function () {
-    if (info.score() > 70) {
+    if (info.score() > 500) {
         if (randint(0, 100) < 75) spawnWallEnemy(30)
     } else if (info.score() > 30) {
         if (randint(0, 100) < 50) spawnWallEnemy(20)
     }
 })
 
-game.onUpdateInterval(1000, function () {
-    info.changeScoreBy(1)
+game.onUpdateInterval(500, function () {
+    if (gameOverCounter <= 0)
+        info.changeScoreBy(10)
 })
 
 
-info.onLifeZero(() => cabinet.gameOver(info.score()))
+info.onLifeZero(() => {
+    effects.melt.startScreenEffect()
+    playerSprite.sayText("Å NEI!")
+    controller.moveSprite(playerSprite, 0, 0)
+    gameOverCounter = 200
+
+    playerSprite.destroy(effects.disintegrate, 2000);
+
+    for (let it of sprites.allOfKind(WobblyEnemy)) {
+        it.destroy()
+    }
+    for (let it of sprites.allOfKind(WallEnemy)) {
+        it.destroy()
+    }
+    for (let it of sprites.allOfKind(NetEnemy)) {
+        it.destroy()
+    }
+})
 
 sprites.onOverlap(SpriteKind.Player, WobblyEnemy, function (sprite: Sprite, otherSprite: Sprite) {
+    if (invulnFrames <= 0)
+        otherSprite.destroy(effects.bubbles, 250);
     hurtPlayer()
 })
 sprites.onOverlap(SpriteKind.Player, WallEnemy, function (sprite: Sprite, otherSprite: Sprite) {
@@ -70,7 +149,9 @@ sprites.onOverlap(SpriteKind.Player, NetEnemy, function (sprite: Sprite, otherSp
 function hurtPlayer() {
     if (invulnFrames <= 0) {
         info.changeLifeBy(-1)
-        invulnFrames = 60
+        invulnFrames = 100
+        playerSprite.startEffect(effects.rings, 100);
+        playerSprite.sayText("OUCH!");
     }
 }
 
@@ -101,17 +182,6 @@ function updateNetEnemies() {
         }
     }
 }
-
-game.onUpdate(function () {
-    updateWobblyEnemies()
-    updateNetEnemies()
-    if (invulnFrames > 0) {
-        invulnFrames -= 1
-        playerSprite.setFlag(SpriteFlag.Invisible, invulnFrames % 2 == 0)
-    } else {
-        playerSprite.setFlag(SpriteFlag.Invisible, false)
-    }
-})
 
 function spawnWobblyEnemy(speed: number) {
     let enemyX = 0
