@@ -1,9 +1,4 @@
 {
-    "image1": {
-        "data": "hwQQABAAAAAgIgIAAAAAACD/IiAgIgAAACAiQgIAAAAAIgBCJCICAAAAIEREAAAAAAD/REQiAAAAACD0RAAAAAAAIERPAAAAAAAgRE8AAAAAACD0RAAAAAAA/0REIgAAAAAgREQAAAAAIgBCJCICAAAgIkICAAAAIP8iICAiAAAgIgIAAAAAAA==",
-        "mimeType": "image/x-mkcd-f4",
-        "displayName": "Player"
-    },
     "image2": {
         "data": "hwQQABAAAAAAAAAAAAAA4AAAAAAAAAC+AAAAAAAAAL4AAACACADgu4AIagiA4O7raIoA1oDgu+7WgAZgCAruvmAIAACgAL7rAACqBgAA7usAYIigAAruvmCKAAhm4LvuAGANCADg7usAAIYAAADguwAAAAAAAAC+AAAAAAAAAL4AAAAAAAAA4A==",
         "mimeType": "image/x-mkcd-f4",
@@ -63,6 +58,11 @@
         "data": "hwQQABAAAAAAAO6qqjAAAADg/v+vOgAAAODv7v46AAAA7u/v7q8AAADu7/7urwAAAO7v/u6uAAAA4P7v7q4AAADg7u7uowAAAADg7j6jAAAPAAAwM6MAAPA/0DMzqgAAAADzMzOqAAAAADM/o6oAAAAA8zOqCgAA8D/QowoAAAAPAAAAAAAAAA==",
         "mimeType": "image/x-mkcd-f4",
         "displayName": "myImage1"
+    },
+    "image1": {
+        "data": "hwQQABAAAAAgIgIAAAAAACD/IiAgIgAAACAiQgIAAAAAIgBCJCICAAAAIEREAAAAAAD/REQiAAAAACD0RAAAAAAAIERPAAAAAAAgRE8AAAAAACD0RAAAAAAA/0REIgAAAAAgREQAAAAAIgBCJCICAAAgIkICAAAAIP8iICAiAAAgIgIAAAAAAA==",
+        "mimeType": "image/x-mkcd-f4",
+        "displayName": "Player1"
     },
     "*": {
         "mimeType": "image/x-mkcd-f4",
