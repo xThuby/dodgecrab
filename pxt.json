@@ -2,7 +2,8 @@
     "name": "DodgeCrab",
     "description": "",
     "dependencies": {
-        "device": "*"
+        "device": "*",
+        "arcade-makecode-api": "github:leikgames/arcade-makecode-api#v0.1.0"
     },
     "files": [
         "main.ts",

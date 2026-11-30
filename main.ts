@@ -6,6 +6,13 @@ enum Direction {
     Bottom,
 }
 
+const startOptions: cabinet.StartOptions = {
+    title: "Dodge Crab",
+    howToPlay: "Overlev så lenge som mulig!",
+};
+
+cabinet.start(startOptions);
+
 const WobblyEnemy = SpriteKind.create()
 const WallEnemy = SpriteKind.create()
 const NetEnemy = SpriteKind.create()
@@ -44,12 +51,8 @@ game.onUpdateInterval(1000, function () {
     info.changeScoreBy(1)
 })
 
-function hurtPlayer() {
-    if (invulnFrames <= 0) {
-        info.changeLifeBy(-1)
-        invulnFrames = 60
-    }
-}
+
+info.onLifeZero(() => cabinet.gameOver(info.score()))
 
 sprites.onOverlap(SpriteKind.Player, WobblyEnemy, function (sprite: Sprite, otherSprite: Sprite) {
     hurtPlayer()
@@ -64,7 +67,12 @@ sprites.onOverlap(SpriteKind.Player, NetEnemy, function (sprite: Sprite, otherSp
 })
 
 
-
+function hurtPlayer() {
+    if (invulnFrames <= 0) {
+        info.changeLifeBy(-1)
+        invulnFrames = 60
+    }
+}
 
 
 function updateWobblyEnemies() {
